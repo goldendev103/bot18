@@ -1,23 +1,48 @@
 /*
-  Bot18 Configuration.
+  Bot18 Configuration (copied from v0.2.3)
   https://bot18.net/
 
   The file bot18.config-sample.js represents the defaults.
   Extend/override these variables by (in order of importance):
 
-      1. Specifying an arbitrary-location copy of this file with
-         `bot18 --conf /path/to/my/bot18.config.js`
-      2. Copying this file to "bot18.config.js" in the same
-         folder that your run the `bot18` command from
-      3. Copying this file to ~/.bot18/bot18.config.js
-      4. Copying this file to "bot18.config.js" in the same
-         folder as your Bot18 install
+      1. "custom": Specifying an arbitrary-location copy of this file with
+         `npx bot18 --conf /path/to/my/bot18.config.js`
+      2. "local": Copying this file to `bot18.config.js` in the same
+         folder that your run the `npx bot18` command from
+      3. "home": Copying this file to `~/.bot18/config.js`
+      4. "global": Copying this file to `bot18.config.js` in the same
+         folder as bot18.config-sample.js, probably this will be
+         /usr/local/lib/node_modules/bot18
+
+  Additionally, you can save your current setup to
+  a new configuration file, by adding the `--save` argument:
+
+    `npx bot18 [--conf <my-custom-config.js>] --save ~/.bot18/config.js`
+
+  This will copy bot18.config-sample.js to ~/.bot18/config.js, and replace
+  the defaults with your merged settings from all 4 possible config locations.
 */
+
 // export a hash-map of configuration variables.
 var c = module.exports = {}
 
 /*
-  Section 1: Multi-Pair selection.
+  Section 1: Paths and startup options.
+*/
+
+// Engine version to use. Defaults to latest stable build.
+//   Also available: "unstable" (latest dev build) and "free" (crippled free version)
+c.channel = 'stable'
+// Display ZalgoNet MOTD at startup.
+c.motd = true
+// Directory for storing persistent settings, etc.
+//   Files written here will be chmod 0600, subdirectories 0700
+//   "~/" will be expanded to your home directory's absolute path,
+//   ..or a tmp directory, as a fallback.
+c.home = '~/.bot18'
+
+/*
+  Section 2: Multi-Pair selection.
 
     Bot18 runs a single master process which manages
     all your subproceses for each pair/exchange you want to run.
@@ -78,13 +103,13 @@ var c = module.exports = {}
   - Wildcards "*" are valid in both keys and values.
 
 */
-c.pairs = {
+c.pairs - {
   'bfx.*-usd': 'watch',
-  'gdax.*-usd': 'watch'
+  'gdax.*-usd': 'watch',
 }
 
 /*
-  Section 2: Strategy selection.
+  Section 3: Strategy selection.
 
     Bot18 runs can run multiple strategies at once, mapped
     arbitrarily to the selected pairs.
@@ -108,7 +133,7 @@ c.pairs = {
 
 */
 c.strats = {
-  '*': 'noop'
+  '*': 'noop',
 }
 
 /*
@@ -128,17 +153,40 @@ c.strats = {
   if your bot18.config.js gets intercepted!!!
 
 */
+
 // to enable GDAX trading, enter your API credentials:
 c.gdax = {}
 c.gdax.key = 'YOUR-API-KEY'
 c.gdax.b64secret = 'YOUR-BASE64-SECRET'
-c.gdax.passphrase = 'YOUR-PASSPHRASE'
+c.gdax.passphrase = ''
+
 // to enable Bitfinex trading, enter your API credentials:
-c.bitfinex = {}
-c.bitfinex.key = 'YOUR-API-KEY'
-c.bitfinex.secret = 'YOUR-SECRET'
+c.bfx = {}
+c.bfx.key = 'YOUR-API-KEY'
+c.bfx.secret = 'YOUR-SECRET'
 // May use 'exchange' or 'margin' wallet balances
-c.bitfinex.wallet = 'exchange'
+c.bfx.wallet = 'exchange'
+
+
+/*
+  Section 4: MongoDB configuration.
+
+  Bot18 can optionally stream data to MongoDB if you
+  set c.mongo.enabled=true, and specify your mongod connection details.
+  For information on MongoDB, visit https://www.mongodb.com/
+*/
+c.mongo = {}
+c.mongo.enabled = false
+c.mongo.db = 'bot18'
+c.mongo.host = process.env.MONGODB_PORT_27017_TCP_ADDR || 'localhost'
+c.mongo.port = 27017
+c.mongo.username = null
+c.mongo.password = null
+// Or to use a specific connection string,
+// uncomment the following line:
+//c.mongo.server_uri = 'mongodb://user@password:host/db?params'
+c.mongo.replica_set = null
+c.mongo.auth_mechanism = null
 
 /*
   Section 5: Internationalization and Localization
@@ -152,32 +200,9 @@ c.bitfinex.wallet = 'exchange'
 */
 c.locality = 'en'
 
-/*
-  Section 4: MongoDB configuration.
-
-  Bot18 can optionally stream data to MongoDB if you
-  set c.mongo.enabled=true, and specify your mongod connection details.
-  For information on MongoDB, visit https://www.mongodb.com/
-*/
-// mongo configuration (optional)
-c.mongo = {}
-c.mongo.enabled = false
-c.mongo.db = 'bot18'
-
-// Must provide EITHER c.mongo.connectionString OR c.mongo.host,port,username,password
-// c.mongo.connectionString = 'mongodb://u:p@host/db?params'
-// The following is not needed when c.mongo.connectionString is provided:
-c.mongo.host = process.env.MONGODB_PORT_27017_TCP_ADDR || 'localhost'
-c.mongo.port = 27017
-c.mongo.username = null
-c.mongo.password = null
-// when using mongodb replication, i.e. when running a mongodb cluster, you can define your replication set here; when you are not using replication (most of the users), just set it to `null` (default).
-c.mongo.replicaSet = null
-c.mongo.authMechanism = null
-
 
 /*
-  Section 5: Notifiers.
+  Section 6: Notifiers.
 
   Bot18 can trigger notifications via 3rd party services,
   if you enter your API keys here.
@@ -186,79 +211,27 @@ c.mongo.authMechanism = null
 // Notifiers:
 c.notifiers = {}
 
-// xmpp config
-c.notifiers.xmpp = {}
-c.notifiers.xmpp.enabled = false  // false xmpp disabled; true xmpp enabled (credentials should be correct)
-c.notifiers.xmpp.jid = 'trader@domain.com'
-c.notifiers.xmpp.password = 'Password'
-c.notifiers.xmpp.host = 'domain.com'
-c.notifiers.xmpp.port = 5222
-c.notifiers.xmpp.to = 'MeMyselfAndI@domain.com'
-
-// ifttt config
-c.notifiers.ifttt = {}
-c.notifiers.ifttt.enabled = false // false ifttt disabled; true ifttt enabled (key should be correct)
-c.notifiers.ifttt.makerKey = 'YOUR-API-KEY'
-c.notifiers.ifttt.eventName = 'bot18'
-
-// slack config
-c.notifiers.slack = {}
-c.notifiers.slack.enabled = false
-c.notifiers.slack.webhook_url = ''
-
-// discord config
-c.notifiers.discord = {}
-c.notifiers.discord.enabled = false // false discord disabled; true discord enabled (key should be correct)
-c.notifiers.discord.id = 'YOUR-WEBHOOK-ID'
-c.notifiers.discord.token = 'YOUR-WEBHOOK-TOKEN'
-c.notifiers.discord.username = '' // username
-c.notifiers.discord.avatar_url = ''
-c.notifiers.discord.color = null // color as a decimal
-
-// textbelt config
-c.notifiers.textbelt = {}
-c.notifiers.textbelt.enabled = false // false textbelt disabled; true textbelt enabled (key should be correct)
-c.notifiers.textbelt.phone = '3121234567'
-c.notifiers.textbelt.key = 'textbelt'
-
 // pushover config
 c.notifiers.pushover = {}
-c.notifiers.pushover.enabled = false // false pushover disabled; true pushover enabled (keys should be correct)
-c.notifiers.pushover.token = 'YOUR-API-TOKEN' // create application and supply the token here
-c.notifiers.pushover.user = 'YOUR-USER-KEY' // this is your own user's key (not application related)
-c.notifiers.pushover.priority = '0' // choose a priority to send messages with, see https://pushover.net/api#priority
-
-// telegram config
-c.notifiers.telegram = {}
-c.notifiers.telegram.enabled = false // false telegram disabled; true telegram enabled (key should be correct)
-c.notifiers.telegram.bot_token = 'YOUR-BOT-TOKEN'
-c.notifiers.telegram.chat_id = 'YOUR-CHAT-ID' // the id of the chat the messages should be send in
-
+c.notifiers.pushover.enabled = false
+c.notifiers.pushover.api_token = 'YOUR-API-TOKEN'
+c.notifiers.pushover.user_key = 'YOUR-USER-KEY'
 
 /*
-  Section 6: Internal configurations.
+  Section 7: Internal configurations.
 
   These variables don't usually need changing,
   but they are here in case you want to have a custom setup.
 */
-
-// Misc stuff.
-// Engine version to use. Defaults to latest stable build.
-// Also available: "unstable" (latest dev build) and "free" (crippled free version)
-c.channel = 'stable'
-// Display ZalgoNet MOTD at startup.
-c.motd = true
-// Directory for storing persistent settings, etc.
-// Default: ~/.bot18
-c.home = require('path').resolve(require('home-or-tmp'), '.bot18')
 // Internal port mapping.
 c.port_mapping = {
   'engine': '127.0.0.1:1818',
-  'gui': '127.0.0.1:8018'
+  'gui': '127.0.0.1:8018',
 }
 // Timeout durations.
 c.launch_timeout = 30000
 c.graceful_exit_timeout = 1000
 // Verify engine downloads from code.bot18.net against this "master" Salty pubkey.
-// see: https://github.com/carlos8f/salty
+//   This should ALWAYS match the "Salty ID" displayed at the bottom of https://bot18.net/
+//   See: https://github.com/carlos8f/salty
 c.master_pubkey = '3t27msBTpN2Mn2LP68ZFLUUo3AN37aoGerUFPHdus9tFJg3hw7upmnY9c7nQ9fv1EFFF9nxiU9JzFSYPRAnx8Age'
