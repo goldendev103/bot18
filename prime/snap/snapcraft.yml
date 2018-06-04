@@ -2,11 +2,10 @@ name: bot18
 version: git
 summary: A high-frequency cryptocurrency trading bot by Zenbot creator @carlos8f
 description: |
-  Launch bot18 :-
-    $ bot18
+  More info available at: https://bot18.net/
 
-grade: devel
-confinement: devmode
+grade: stable
+confinement: strict
 
 apps:
   bot18:
@@ -18,3 +17,4 @@ parts:
     plugin: nodejs
     source: .
 
+icon: gui/public/assets/bot18_icon.png
